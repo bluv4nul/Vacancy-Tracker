@@ -70,32 +70,40 @@ function validateCreateVacancyFields(companyName, vacancyFields) {
     }
   }
 
-  if (vacancyFields.salaryFrom !== undefined) {
+  if (vacancyFields.salaryFrom != null) {
     if (
-      (vacancyFields.salaryFrom > 2147483647 || vacancyFields.salaryFrom < 0) &&
-      vacancyFields.salaryFrom != null
+      !Number.isInteger(vacancyFields.salaryFrom) ||
+      vacancyFields.salaryFrom > 2147483647 ||
+      vacancyFields.salaryFrom < 0
     ) {
       return "SalaryFrom must be from 0 to 2147483647";
     }
   }
 
-  if (vacancyFields.salaryTo !== undefined) {
+  if (vacancyFields.salaryTo != null) {
     if (
-      (vacancyFields.salaryTo > 2147483647 || vacancyFields.salaryTo < 0) &&
-      vacancyFields.salaryTo != null
+      !Number.isInteger(vacancyFields.salaryTo) ||
+      vacancyFields.salaryTo > 2147483647 ||
+      vacancyFields.salaryTo < 0
     ) {
       return "salaryTo must be from 0 to 2147483647";
     }
   }
 
-  if (vacancyFields.currency !== undefined) {
+  if (vacancyFields.salaryTo != null && vacancyFields.salaryFrom != null) {
+    if (vacancyFields.salaryFrom > vacancyFields.salaryTo) {
+      return "salaryFrom must be lower than salaryTo";
+    }
+  }
+
+  if (vacancyFields.currency != null) {
     if (
-      vacancyFields.currency != null ||
       typeof vacancyFields.currency != "string" ||
-      vacancyFields.currency.length != 3
+      !validator.isISO4217(vacancyFields.currency)
     ) {
       return "currency must be 3-signed string (RUB/EUR/USD)";
     }
+    vacancyFields.currency = vacancyFields.currency.toUpperCase();
   }
 
   if (vacancyFields.publishedAt != undefined) {
