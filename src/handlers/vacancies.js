@@ -8,6 +8,7 @@ import {
   insertOrUpdateUserVacancy,
   listStatuses,
 } from "../repositories/userVacancies.js";
+import { validateCreateVacancyFields } from "../validation.js";
 
 export const listVacancies = async (req, res) => {
   const vacancies = await listManualVacanciesByOwner(req.userId);
@@ -15,13 +16,27 @@ export const listVacancies = async (req, res) => {
 };
 
 export const createVacancy = async (req, res) => {
+  if (req.body == undefined || Array.isArray(req.body)) {
+    res.status(400).json({ error: "Body is required!" });
+    return;
+  }
+
   const { companyName, ...vacancyFields } = req.body;
+
   if (!vacancyFields.title || !vacancyFields.url || !companyName) {
     res.status(400).json({
       error: "Fields: companyName, title and url are required. Try again.",
     });
     return;
   }
+
+  const validation = validateCreateVacancyFields(companyName, vacancyFields);
+
+  if (validation) {
+    res.status(400).json({ error: `${validation}` });
+    return;
+  }
+
   const company = await findOrCreateManualCompany(companyName);
   const vacancy = await createManualVacancy(
     req.userId,
@@ -32,9 +47,13 @@ export const createVacancy = async (req, res) => {
 };
 
 export const updateVacancy = async (req, res) => {
+  if (req.body == undefined || Array.isArray(req.body)) {
+    res.status(400).json({ error: "Body is required!" });
+    return;
+  }
   const vacancyId = Number(req.params.id);
 
-  if (vacancyId % 1 != 0 || !(vacancyId > 0)) {
+  if (vacancyId % 1 != 0 || vacancyId <= 0 || vacancyId >= 2147483648) {
     res.status(404).json({ error: "Not found" });
     return;
   }

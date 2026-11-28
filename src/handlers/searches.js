@@ -1,66 +1,11 @@
 import { prisma } from "../prisma.js";
 import {
-  listModes,
   createSavedSearch,
   listUserSearches,
   deleteSavedSearch,
   updateSavedSearch,
 } from "../repositories/searches.js";
-
-function validateSearchFields(searchFields) {
-  if (searchFields.name !== undefined) {
-    if (
-      typeof searchFields.name != "string" ||
-      searchFields.name.trim().length == 0
-    ) {
-      return "Name must be string, not empty!";
-    }
-  }
-
-  if (searchFields.excludeWords !== undefined) {
-    if (!Array.isArray(searchFields.excludeWords)) {
-      return "Exclude words must be an array!";
-    }
-    if (!searchFields.excludeWords.every((elem) => typeof elem == "string")) {
-      return "Include and exclude words must be all string!";
-    }
-  }
-
-  if (searchFields.includeWords !== undefined) {
-    if (!Array.isArray(searchFields.includeWords)) {
-      return "Include words must be an array!";
-    }
-
-    if (!searchFields.includeWords.every((elem) => typeof elem == "string")) {
-      return "Include and exclude words must be all string!";
-    }
-  }
-
-  if (searchFields.mode !== undefined) {
-    const modes = listModes();
-    if (!modes.includes(searchFields.mode)) {
-      return "Search mode should be all_words or any_word!";
-    }
-  }
-
-  if (searchFields.isActive !== undefined) {
-    if (typeof searchFields.isActive != "boolean") {
-      return "isActive must be boolean!";
-    }
-  }
-
-  if (searchFields.city != undefined || searchFields.experience != undefined) {
-    if (
-      (typeof searchFields.city != "string" && searchFields.city != null) ||
-      (typeof searchFields.experience != "string" &&
-        searchFields.experience != null)
-    ) {
-      return "City and experience must be string or null. ";
-    }
-
-    return false;
-  }
-}
+import { validateSearchFields } from "../validation.js";
 
 function nullToUndefined(searchFields) {
   Object.keys(searchFields).forEach((key) => {
