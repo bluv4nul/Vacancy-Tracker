@@ -78,7 +78,12 @@ export function validateCreateVacancyFields(companyName, vacancyFields) {
   }
 
   if (vacancyFields.url !== undefined) {
-    if (!isUrlHttp(vacancyFields.url)) {
+    if (
+      typeof vacancyFields.url != "string" ||
+      (!vacancyFields.url.startsWith("http://") &&
+        !vacancyFields.url.startsWith("https://")) ||
+      !isUrlHttp(vacancyFields.url)
+    ) {
       return "url must be valid!";
     }
   }
