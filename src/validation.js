@@ -3,6 +3,18 @@ import validator from "validator";
 
 import { listModes } from "./repositories/searches.js";
 
+export function validateVacancyTitle(title) {
+  if (title !== undefined) {
+    if (typeof title != "string") {
+      return "title must be string!";
+    }
+    if (title.trim().length <= 0) {
+      return "title must not be empty!";
+    }
+  }
+  return false;
+}
+
 export function validateSearchFields(searchFields) {
   if (searchFields.name !== undefined) {
     if (
@@ -65,15 +77,6 @@ export function validateCreateVacancyFields(companyName, vacancyFields) {
     }
     if (companyName.trim().length <= 0) {
       return "CompanyName must not be empty!";
-    }
-  }
-
-  if (vacancyFields.title !== undefined) {
-    if (typeof vacancyFields.title != "string") {
-      return "title must be string!";
-    }
-    if (vacancyFields.title.trim().length <= 0) {
-      return "title must not be empty!";
     }
   }
 

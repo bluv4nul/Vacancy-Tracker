@@ -2,13 +2,17 @@ import {
   listManualVacanciesByOwner,
   createManualVacancy,
   findManualVacancy,
+  updateManulaVacancy,
 } from "../repositories/vacancies.js";
 import { findOrCreateManualCompany } from "../repositories/companies.js";
 import {
   insertOrUpdateUserVacancy,
   listStatuses,
 } from "../repositories/userVacancies.js";
-import { validateCreateVacancyFields } from "../validation.js";
+import {
+  validateCreateVacancyFields,
+  validateVacancyTitle,
+} from "../validation.js";
 
 export const listVacancies = async (req, res) => {
   const vacancies = await listManualVacanciesByOwner(req.userId);
@@ -30,10 +34,17 @@ export const createVacancy = async (req, res) => {
     return;
   }
 
+  const titleValidation = validateVacancyTitle(vacancyFields.title);
+
+  if (titleValidation) {
+    res.status(400).json({ error: titleValidation });
+    return;
+  }
+
   const validation = validateCreateVacancyFields(companyName, vacancyFields);
 
   if (validation) {
-    res.status(400).json({ error: `${validation}` });
+    res.status(400).json({ error: validation });
     return;
   }
 
@@ -46,7 +57,7 @@ export const createVacancy = async (req, res) => {
   res.status(201).json(vacancy);
 };
 
-export const updateVacancy = async (req, res) => {
+export const updateUserVacancy = async (req, res) => {
   if (req.body == undefined || Array.isArray(req.body)) {
     res.status(400).json({ error: "Body is required!" });
     return;
@@ -90,4 +101,38 @@ export const updateVacancy = async (req, res) => {
       isViewed,
     }),
   );
+};
+
+export const updateVacancyDetails = async (req, res) => {
+  if (req.body == undefined || Array.isArray(req.body)) {
+    res.status(400).json({ error: "Body is required!" });
+    return;
+  }
+  const vacancyId = Number(req.params.id);
+
+  if (vacancyId % 1 != 0 || vacancyId <= 0 || vacancyId >= 2147483648) {
+    res.status(404).json({ error: "Not found" });
+    return;
+  }
+
+  const userId = req.userId;
+  const { ...vacancyFields } = req.body;
+
+  const titleValidation = validateVacancyTitle(vacancyFields.title);
+
+  if (titleValidation) {
+    res.status(400).json({ error: titleValidation });
+    return;
+  }
+
+  const updatedVacancy = await updateManulaVacancy(vacancyId, userId, {
+    title: vacancyFields.title,
+  });
+
+  if (updatedVacancy == null) {
+    res.status(404).json({ error: "Not found!" });
+    return;
+  }
+
+  res.status(200).json(updatedVacancy);
 };

@@ -1,4 +1,5 @@
 import { prisma } from "../prisma.js";
+import { PrismaClientKnownRequestError } from "../generated/prisma/internal/prismaNamespace.ts";
 
 export async function listManualVacanciesByOwner(userId) {
   const vacancies = await prisma.vacancy.findMany({
@@ -77,4 +78,50 @@ export async function findManualVacancy(vacancyId, ownerId) {
   });
 
   return vacancy;
+}
+
+export async function updateManulaVacancy(
+  vacancyId,
+  ownerId,
+  {
+    companyId,
+    title,
+    url,
+    city,
+    salaryFrom,
+    salaryTo,
+    currency,
+    experience,
+    schedule,
+    description,
+    publishedAt,
+  },
+) {
+  try {
+    const vacancy = await prisma.vacancy.update({
+      where: { id: vacancyId, ownerId: ownerId, source: "manual" },
+      data: {
+        companyId,
+        title,
+        url,
+        city,
+        salaryFrom,
+        salaryTo,
+        currency,
+        experience,
+        schedule,
+        description,
+        publishedAt,
+      },
+    });
+    return vacancy;
+  } catch (error) {
+    if (
+      error instanceof PrismaClientKnownRequestError &&
+      error.code == "P2025"
+    ) {
+      return null;
+    }
+    throw error;
+  }
 }
