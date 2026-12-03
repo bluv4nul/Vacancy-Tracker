@@ -2,7 +2,7 @@ import {
   listManualVacanciesByOwner,
   createManualVacancy,
   findManualVacancy,
-  updateManulaVacancy,
+  updateManualVacancy,
 } from "../repositories/vacancies.js";
 import { findOrCreateManualCompany } from "../repositories/companies.js";
 import {
@@ -12,6 +12,7 @@ import {
 import {
   validateCreateVacancyFields,
   validateVacancyTitle,
+  validateVacancyUrl,
 } from "../validation.js";
 
 export const listVacancies = async (req, res) => {
@@ -38,6 +39,13 @@ export const createVacancy = async (req, res) => {
 
   if (titleValidation) {
     res.status(400).json({ error: titleValidation });
+    return;
+  }
+
+  const urlValidation = validateVacancyUrl(vacancyFields.url);
+
+  if (urlValidation) {
+    res.status(400).json({ error: urlValidation });
     return;
   }
 
@@ -125,8 +133,16 @@ export const updateVacancyDetails = async (req, res) => {
     return;
   }
 
-  const updatedVacancy = await updateManulaVacancy(vacancyId, userId, {
+  const urlValidation = validateVacancyUrl(vacancyFields.url);
+
+  if (urlValidation) {
+    res.status(400).json({ error: urlValidation });
+    return;
+  }
+
+  const updatedVacancy = await updateManualVacancy(vacancyId, userId, {
     title: vacancyFields.title,
+    url: vacancyFields.url,
   });
 
   if (updatedVacancy == null) {

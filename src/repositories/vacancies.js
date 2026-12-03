@@ -80,7 +80,7 @@ export async function findManualVacancy(vacancyId, ownerId) {
   return vacancy;
 }
 
-export async function updateManulaVacancy(
+export async function updateManualVacancy(
   vacancyId,
   ownerId,
   {

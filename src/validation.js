@@ -15,6 +15,19 @@ export function validateVacancyTitle(title) {
   return false;
 }
 
+export function validateVacancyUrl(url) {
+  if (url !== undefined) {
+    if (
+      typeof url != "string" ||
+      (!url.startsWith("http://") && !url.startsWith("https://")) ||
+      !isUrlHttp(url)
+    ) {
+      return "url must be valid!";
+    }
+  }
+  return false;
+}
+
 export function validateSearchFields(searchFields) {
   if (searchFields.name !== undefined) {
     if (
@@ -77,17 +90,6 @@ export function validateCreateVacancyFields(companyName, vacancyFields) {
     }
     if (companyName.trim().length <= 0) {
       return "CompanyName must not be empty!";
-    }
-  }
-
-  if (vacancyFields.url !== undefined) {
-    if (
-      typeof vacancyFields.url != "string" ||
-      (!vacancyFields.url.startsWith("http://") &&
-        !vacancyFields.url.startsWith("https://")) ||
-      !isUrlHttp(vacancyFields.url)
-    ) {
-      return "url must be valid!";
     }
   }
 
