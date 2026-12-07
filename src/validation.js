@@ -51,6 +51,32 @@ export function validateVacancyCurrency(currency) {
   return false;
 }
 
+export function validateVacancySalary(salaryFrom, salaryTo) {
+  if (salaryFrom != null) {
+    if (
+      !Number.isInteger(salaryFrom) ||
+      salaryFrom > 2147483647 ||
+      salaryFrom < 0
+    ) {
+      return "SalaryFrom must be from 0 to 2147483647";
+    }
+  }
+
+  if (salaryTo != null) {
+    if (!Number.isInteger(salaryTo) || salaryTo > 2147483647 || salaryTo < 0) {
+      return "salaryTo must be from 0 to 2147483647";
+    }
+  }
+
+  if (salaryTo != null && salaryFrom != null) {
+    if (salaryFrom > salaryTo) {
+      return "salaryFrom must be lower or equal to salaryTo";
+    }
+  }
+
+  return false;
+}
+
 export function validateOptionalVacancyTextFields(fields) {
   if (fields.city !== undefined) {
     if (typeof fields.city != "string" && fields.city != null) {
@@ -141,32 +167,6 @@ export function validateCreateVacancyFields(companyName, vacancyFields) {
     }
     if (companyName.trim().length <= 0) {
       return "CompanyName must not be empty!";
-    }
-  }
-
-  if (vacancyFields.salaryFrom != null) {
-    if (
-      !Number.isInteger(vacancyFields.salaryFrom) ||
-      vacancyFields.salaryFrom > 2147483647 ||
-      vacancyFields.salaryFrom < 0
-    ) {
-      return "SalaryFrom must be from 0 to 2147483647";
-    }
-  }
-
-  if (vacancyFields.salaryTo != null) {
-    if (
-      !Number.isInteger(vacancyFields.salaryTo) ||
-      vacancyFields.salaryTo > 2147483647 ||
-      vacancyFields.salaryTo < 0
-    ) {
-      return "salaryTo must be from 0 to 2147483647";
-    }
-  }
-
-  if (vacancyFields.salaryTo != null && vacancyFields.salaryFrom != null) {
-    if (vacancyFields.salaryFrom > vacancyFields.salaryTo) {
-      return "salaryFrom must be lower or equal to salaryTo";
     }
   }
 

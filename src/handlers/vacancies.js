@@ -15,6 +15,7 @@ import {
   validateVacancyUrl,
   validateVacancyPublishedAt,
   validateVacancyCurrency,
+  validateVacancySalary,
   validateOptionalVacancyTextFields,
 } from "../validation.js";
 
@@ -30,7 +31,6 @@ export const createVacancy = async (req, res) => {
   }
 
   const { companyName, ...vacancyFields } = req.body;
-
   if (!vacancyFields.title || !vacancyFields.url || !companyName) {
     res.status(400).json({
       error: "Fields: companyName, title and url are required. Try again.",
@@ -39,14 +39,12 @@ export const createVacancy = async (req, res) => {
   }
 
   const titleValidation = validateVacancyTitle(vacancyFields.title);
-
   if (titleValidation) {
     res.status(400).json({ error: titleValidation });
     return;
   }
 
   const urlValidation = validateVacancyUrl(vacancyFields.url);
-
   if (urlValidation) {
     res.status(400).json({ error: urlValidation });
     return;
@@ -55,7 +53,6 @@ export const createVacancy = async (req, res) => {
   const publishedAtValidation = validateVacancyPublishedAt(
     vacancyFields.publishedAt,
   );
-
   if (publishedAtValidation) {
     res.status(400).json({ error: publishedAtValidation });
     return;
@@ -65,7 +62,6 @@ export const createVacancy = async (req, res) => {
   }
 
   const currencyValidation = validateVacancyCurrency(vacancyFields.currency);
-
   if (currencyValidation) {
     res.status(400).json({ error: currencyValidation });
     return;
@@ -74,16 +70,23 @@ export const createVacancy = async (req, res) => {
     vacancyFields.currency = vacancyFields.currency.toUpperCase();
   }
 
+  const salaryValidation = validateVacancySalary(
+    vacancyFields.salaryFrom,
+    vacancyFields.salaryTo,
+  );
+  if (salaryValidation) {
+    res.status(400).json({ error: salaryValidation });
+    return;
+  }
+
   const optionalTextFieldsValidation =
     validateOptionalVacancyTextFields(vacancyFields);
-
   if (optionalTextFieldsValidation) {
     res.status(400).json({ error: optionalTextFieldsValidation });
     return;
   }
 
   const validation = validateCreateVacancyFields(companyName, vacancyFields);
-
   if (validation) {
     res.status(400).json({ error: validation });
     return;
@@ -159,15 +162,20 @@ export const updateVacancyDetails = async (req, res) => {
   const userId = req.userId;
   const { ...vacancyFields } = req.body;
 
-  const titleValidation = validateVacancyTitle(vacancyFields.title);
+  const vacancy = await findManualVacancy(vacancyId, userId);
 
+  if (!vacancy) {
+    res.status(404).json({ error: "Not found!" });
+    return;
+  }
+
+  const titleValidation = validateVacancyTitle(vacancyFields.title);
   if (titleValidation) {
     res.status(400).json({ error: titleValidation });
     return;
   }
 
   const urlValidation = validateVacancyUrl(vacancyFields.url);
-
   if (urlValidation) {
     res.status(400).json({ error: urlValidation });
     return;
@@ -176,7 +184,6 @@ export const updateVacancyDetails = async (req, res) => {
   const publishedAtValidation = validateVacancyPublishedAt(
     vacancyFields.publishedAt,
   );
-
   if (publishedAtValidation) {
     res.status(400).json({ error: publishedAtValidation });
     return;
@@ -186,7 +193,6 @@ export const updateVacancyDetails = async (req, res) => {
   }
 
   const currencyValidation = validateVacancyCurrency(vacancyFields.currency);
-
   if (currencyValidation) {
     res.status(400).json({ error: currencyValidation });
     return;
@@ -195,9 +201,21 @@ export const updateVacancyDetails = async (req, res) => {
     vacancyFields.currency = vacancyFields.currency.toUpperCase();
   }
 
+  const salaryValidation = validateVacancySalary(
+    vacancyFields.salaryFrom === undefined
+      ? vacancy.salaryFrom
+      : vacancyFields.salaryFrom,
+    vacancyFields.salaryTo === undefined
+      ? vacancy.salaryTo
+      : vacancyFields.salaryTo,
+  );
+  if (salaryValidation) {
+    res.status(400).json({ error: salaryValidation });
+    return;
+  }
+
   const optionalTextFieldsValidation =
     validateOptionalVacancyTextFields(vacancyFields);
-
   if (optionalTextFieldsValidation) {
     res.status(400).json({ error: optionalTextFieldsValidation });
     return;
@@ -212,6 +230,8 @@ export const updateVacancyDetails = async (req, res) => {
     description: vacancyFields.description,
     publishedAt: vacancyFields.publishedAt,
     currency: vacancyFields.currency,
+    salaryFrom: vacancyFields.salaryFrom,
+    salaryTo: vacancyFields.salaryTo,
   });
 
   if (updatedVacancy == null) {
