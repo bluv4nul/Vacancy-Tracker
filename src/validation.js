@@ -42,6 +42,15 @@ export function validateVacancyPublishedAt(publishedAt) {
   return false;
 }
 
+export function validateVacancyCurrency(currency) {
+  if (currency != null) {
+    if (typeof currency != "string" || !validator.isISO4217(currency)) {
+      return "currency must be 3-signed string (RUB/EUR/USD)";
+    }
+  }
+  return false;
+}
+
 export function validateOptionalVacancyTextFields(fields) {
   if (fields.city !== undefined) {
     if (typeof fields.city != "string" && fields.city != null) {
@@ -159,16 +168,6 @@ export function validateCreateVacancyFields(companyName, vacancyFields) {
     if (vacancyFields.salaryFrom > vacancyFields.salaryTo) {
       return "salaryFrom must be lower or equal to salaryTo";
     }
-  }
-
-  if (vacancyFields.currency != null) {
-    if (
-      typeof vacancyFields.currency != "string" ||
-      !validator.isISO4217(vacancyFields.currency)
-    ) {
-      return "currency must be 3-signed string (RUB/EUR/USD)";
-    }
-    vacancyFields.currency = vacancyFields.currency.toUpperCase();
   }
 
   return false;

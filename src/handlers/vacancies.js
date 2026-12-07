@@ -14,6 +14,7 @@ import {
   validateVacancyTitle,
   validateVacancyUrl,
   validateVacancyPublishedAt,
+  validateVacancyCurrency,
   validateOptionalVacancyTextFields,
 } from "../validation.js";
 
@@ -61,6 +62,16 @@ export const createVacancy = async (req, res) => {
   }
   if (typeof vacancyFields.publishedAt == "string") {
     vacancyFields.publishedAt = new Date(vacancyFields.publishedAt);
+  }
+
+  const currencyValidation = validateVacancyCurrency(vacancyFields.currency);
+
+  if (currencyValidation) {
+    res.status(400).json({ error: currencyValidation });
+    return;
+  }
+  if (typeof vacancyFields.currency == "string") {
+    vacancyFields.currency = vacancyFields.currency.toUpperCase();
   }
 
   const optionalTextFieldsValidation =
@@ -174,6 +185,16 @@ export const updateVacancyDetails = async (req, res) => {
     vacancyFields.publishedAt = new Date(vacancyFields.publishedAt);
   }
 
+  const currencyValidation = validateVacancyCurrency(vacancyFields.currency);
+
+  if (currencyValidation) {
+    res.status(400).json({ error: currencyValidation });
+    return;
+  }
+  if (typeof vacancyFields.currency == "string") {
+    vacancyFields.currency = vacancyFields.currency.toUpperCase();
+  }
+
   const optionalTextFieldsValidation =
     validateOptionalVacancyTextFields(vacancyFields);
 
@@ -190,6 +211,7 @@ export const updateVacancyDetails = async (req, res) => {
     schedule: vacancyFields.schedule,
     description: vacancyFields.description,
     publishedAt: vacancyFields.publishedAt,
+    currency: vacancyFields.currency,
   });
 
   if (updatedVacancy == null) {
