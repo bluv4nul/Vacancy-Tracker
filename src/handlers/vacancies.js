@@ -13,6 +13,7 @@ import {
   validateCreateVacancyFields,
   validateVacancyTitle,
   validateVacancyUrl,
+  validateVacancyPublishedAt,
   validateOptionalVacancyTextFields,
 } from "../validation.js";
 
@@ -48,6 +49,18 @@ export const createVacancy = async (req, res) => {
   if (urlValidation) {
     res.status(400).json({ error: urlValidation });
     return;
+  }
+
+  const publishedAtValidation = validateVacancyPublishedAt(
+    vacancyFields.publishedAt,
+  );
+
+  if (publishedAtValidation) {
+    res.status(400).json({ error: publishedAtValidation });
+    return;
+  }
+  if (typeof vacancyFields.publishedAt == "string") {
+    vacancyFields.publishedAt = new Date(vacancyFields.publishedAt);
   }
 
   const optionalTextFieldsValidation =
@@ -149,6 +162,18 @@ export const updateVacancyDetails = async (req, res) => {
     return;
   }
 
+  const publishedAtValidation = validateVacancyPublishedAt(
+    vacancyFields.publishedAt,
+  );
+
+  if (publishedAtValidation) {
+    res.status(400).json({ error: publishedAtValidation });
+    return;
+  }
+  if (typeof vacancyFields.publishedAt == "string") {
+    vacancyFields.publishedAt = new Date(vacancyFields.publishedAt);
+  }
+
   const optionalTextFieldsValidation =
     validateOptionalVacancyTextFields(vacancyFields);
 
@@ -164,6 +189,7 @@ export const updateVacancyDetails = async (req, res) => {
     experience: vacancyFields.experience,
     schedule: vacancyFields.schedule,
     description: vacancyFields.description,
+    publishedAt: vacancyFields.publishedAt,
   });
 
   if (updatedVacancy == null) {

@@ -28,6 +28,20 @@ export function validateVacancyUrl(url) {
   return false;
 }
 
+export function validateVacancyPublishedAt(publishedAt) {
+  if (publishedAt != null) {
+    if (
+      typeof publishedAt != "string" ||
+      !validator.isISO8601(publishedAt, { strict: true }) ||
+      !validator.isRFC3339(publishedAt)
+    ) {
+      return "publishedAt must be valid date or null";
+    }
+  }
+
+  return false;
+}
+
 export function validateOptionalVacancyTextFields(fields) {
   if (fields.city !== undefined) {
     if (typeof fields.city != "string" && fields.city != null) {
@@ -155,18 +169,6 @@ export function validateCreateVacancyFields(companyName, vacancyFields) {
       return "currency must be 3-signed string (RUB/EUR/USD)";
     }
     vacancyFields.currency = vacancyFields.currency.toUpperCase();
-  }
-
-  if (vacancyFields.publishedAt != null) {
-    if (
-      typeof vacancyFields.publishedAt != "string" ||
-      !validator.isISO8601(vacancyFields.publishedAt, { strict: true }) ||
-      !validator.isRFC3339(vacancyFields.publishedAt)
-    ) {
-      return "publishedAt must be valid date or null";
-    }
-
-    vacancyFields.publishedAt = new Date(vacancyFields.publishedAt);
   }
 
   return false;
