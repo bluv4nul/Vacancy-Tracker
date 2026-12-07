@@ -41,6 +41,18 @@ export function validateOptionalVacancyTextFields(fields) {
     }
   }
 
+  if (fields.schedule !== undefined) {
+    if (typeof fields.schedule != "string" && fields.schedule != null) {
+      return "schedule must be string or null!";
+    }
+  }
+
+  if (fields.description !== undefined) {
+    if (typeof fields.description != "string" && fields.description != null) {
+      return "description must be string or null!";
+    }
+  }
+
   return false;
 }
 
@@ -106,24 +118,6 @@ export function validateCreateVacancyFields(companyName, vacancyFields) {
     }
     if (companyName.trim().length <= 0) {
       return "CompanyName must not be empty!";
-    }
-  }
-
-  if (vacancyFields.schedule !== undefined) {
-    if (
-      typeof vacancyFields.schedule != "string" &&
-      vacancyFields.schedule != null
-    ) {
-      return "schedule must be string or null!";
-    }
-  }
-
-  if (vacancyFields.description !== undefined) {
-    if (
-      typeof vacancyFields.description != "string" &&
-      vacancyFields.description != null
-    ) {
-      return "description must be string or null!";
     }
   }
 

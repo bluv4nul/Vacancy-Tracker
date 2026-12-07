@@ -162,6 +162,8 @@ export const updateVacancyDetails = async (req, res) => {
     url: vacancyFields.url,
     city: vacancyFields.city,
     experience: vacancyFields.experience,
+    schedule: vacancyFields.schedule,
+    description: vacancyFields.description,
   });
 
   if (updatedVacancy == null) {
