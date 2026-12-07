@@ -13,15 +13,21 @@ export async function listManualVacanciesByOwner(userId) {
           userId: userId,
         },
       },
+      company: {
+        select: {
+          name: true,
+        },
+      },
     },
   });
 
   const flat = vacancies.map((vacancy) => {
-    const { userVacancies, ...vacancyFields } = vacancy;
+    const { userVacancies, company, ...vacancyFields } = vacancy;
     const userVacancy = userVacancies[0];
 
     return {
       ...vacancyFields,
+      companyName: company.name ?? null,
       status: userVacancy?.status ?? null,
       note: userVacancy?.note ?? null,
       statusChangedAt: userVacancy?.statusChangedAt ?? null,

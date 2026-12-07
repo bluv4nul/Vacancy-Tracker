@@ -10,7 +10,7 @@ import {
   listStatuses,
 } from "../repositories/userVacancies.js";
 import {
-  validateCreateVacancyFields,
+  validateVacancyCompanyName,
   validateVacancyTitle,
   validateVacancyUrl,
   validateVacancyPublishedAt,
@@ -35,6 +35,12 @@ export const createVacancy = async (req, res) => {
     res.status(400).json({
       error: "Fields: companyName, title and url are required. Try again.",
     });
+    return;
+  }
+
+  const companyNameValidation = validateVacancyCompanyName(companyName);
+  if (companyNameValidation) {
+    res.status(400).json({ error: companyNameValidation });
     return;
   }
 
@@ -83,12 +89,6 @@ export const createVacancy = async (req, res) => {
     validateOptionalVacancyTextFields(vacancyFields);
   if (optionalTextFieldsValidation) {
     res.status(400).json({ error: optionalTextFieldsValidation });
-    return;
-  }
-
-  const validation = validateCreateVacancyFields(companyName, vacancyFields);
-  if (validation) {
-    res.status(400).json({ error: validation });
     return;
   }
 
@@ -169,6 +169,14 @@ export const updateVacancyDetails = async (req, res) => {
     return;
   }
 
+  const companyNameValidation = validateVacancyCompanyName(
+    vacancyFields.companyName,
+  );
+  if (companyNameValidation) {
+    res.status(400).json({ error: companyNameValidation });
+    return;
+  }
+
   const titleValidation = validateVacancyTitle(vacancyFields.title);
   if (titleValidation) {
     res.status(400).json({ error: titleValidation });
@@ -221,7 +229,13 @@ export const updateVacancyDetails = async (req, res) => {
     return;
   }
 
+  if (vacancyFields.companyName != undefined) {
+    var companyId = (await findOrCreateManualCompany(vacancyFields.companyName))
+      .id;
+  }
+
   const updatedVacancy = await updateManualVacancy(vacancyId, userId, {
+    companyId: companyId,
     title: vacancyFields.title,
     url: vacancyFields.url,
     city: vacancyFields.city,
