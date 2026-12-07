@@ -13,7 +13,7 @@ import {
   validateCreateVacancyFields,
   validateVacancyTitle,
   validateVacancyUrl,
-  validateVacancyCity,
+  validateOptionalVacancyTextFields,
 } from "../validation.js";
 
 export const listVacancies = async (req, res) => {
@@ -50,10 +50,11 @@ export const createVacancy = async (req, res) => {
     return;
   }
 
-  const cityValidation = validateVacancyCity(vacancyFields.city);
+  const optionalTextFieldsValidation =
+    validateOptionalVacancyTextFields(vacancyFields);
 
-  if (cityValidation) {
-    res.status(400).json({ error: cityValidation });
+  if (optionalTextFieldsValidation) {
+    res.status(400).json({ error: optionalTextFieldsValidation });
     return;
   }
 
@@ -148,10 +149,11 @@ export const updateVacancyDetails = async (req, res) => {
     return;
   }
 
-  const cityValidation = validateVacancyCity(vacancyFields.city);
+  const optionalTextFieldsValidation =
+    validateOptionalVacancyTextFields(vacancyFields);
 
-  if (cityValidation) {
-    res.status(400).json({ error: cityValidation });
+  if (optionalTextFieldsValidation) {
+    res.status(400).json({ error: optionalTextFieldsValidation });
     return;
   }
 
@@ -159,6 +161,7 @@ export const updateVacancyDetails = async (req, res) => {
     title: vacancyFields.title,
     url: vacancyFields.url,
     city: vacancyFields.city,
+    experience: vacancyFields.experience,
   });
 
   if (updatedVacancy == null) {

@@ -28,12 +28,19 @@ export function validateVacancyUrl(url) {
   return false;
 }
 
-export function validateVacancyCity(city) {
-  if (city !== undefined) {
-    if (typeof city != "string" && city != null) {
+export function validateOptionalVacancyTextFields(fields) {
+  if (fields.city !== undefined) {
+    if (typeof fields.city != "string" && fields.city != null) {
       return "city must be string or null!";
     }
   }
+
+  if (fields.experience !== undefined) {
+    if (typeof fields.experience != "string" && fields.experience != null) {
+      return "experience must be string or null!";
+    }
+  }
+
   return false;
 }
 
@@ -99,15 +106,6 @@ export function validateCreateVacancyFields(companyName, vacancyFields) {
     }
     if (companyName.trim().length <= 0) {
       return "CompanyName must not be empty!";
-    }
-  }
-
-  if (vacancyFields.experience !== undefined) {
-    if (
-      typeof vacancyFields.experience != "string" &&
-      vacancyFields.experience != null
-    ) {
-      return "experience must be string or null!";
     }
   }
 
