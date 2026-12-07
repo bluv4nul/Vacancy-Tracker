@@ -1,4 +1,5 @@
 import { prisma } from "../prisma.js";
+import { PrismaClientKnownRequestError } from "../generated/prisma/internal/prismaNamespace.ts";
 
 export async function listManualVacanciesByOwner(userId) {
   const vacancies = await prisma.vacancy.findMany({
@@ -12,15 +13,21 @@ export async function listManualVacanciesByOwner(userId) {
           userId: userId,
         },
       },
+      company: {
+        select: {
+          name: true,
+        },
+      },
     },
   });
 
   const flat = vacancies.map((vacancy) => {
-    const { userVacancies, ...vacancyFields } = vacancy;
+    const { userVacancies, company, ...vacancyFields } = vacancy;
     const userVacancy = userVacancies[0];
 
     return {
       ...vacancyFields,
+      companyName: company.name ?? null,
       status: userVacancy?.status ?? null,
       note: userVacancy?.note ?? null,
       statusChangedAt: userVacancy?.statusChangedAt ?? null,
@@ -77,4 +84,61 @@ export async function findManualVacancy(vacancyId, ownerId) {
   });
 
   return vacancy;
+}
+
+export async function updateManualVacancy(
+  vacancyId,
+  ownerId,
+  {
+    companyId,
+    title,
+    url,
+    city,
+    salaryFrom,
+    salaryTo,
+    currency,
+    experience,
+    schedule,
+    description,
+    publishedAt,
+  },
+) {
+  try {
+    const vacancy = await prisma.vacancy.update({
+      where: { id: vacancyId, ownerId: ownerId, source: "manual" },
+      data: {
+        companyId,
+        title,
+        url,
+        city,
+        salaryFrom,
+        salaryTo,
+        currency,
+        experience,
+        schedule,
+        description,
+        publishedAt,
+      },
+    });
+    return vacancy;
+  } catch (error) {
+    if (
+      error instanceof PrismaClientKnownRequestError &&
+      error.code == "P2025"
+    ) {
+      return null;
+    }
+
+    const cause = error.meta?.driverAdapterError?.cause;
+
+    if (
+      cause?.code == "23514" &&
+      cause.originalMessage?.includes("vacancies_salary_range_check")
+    ) {
+      return {
+        error: "salaryFrom must be lower or equal to salaryTo",
+      };
+    }
+    throw error;
+  }
 }

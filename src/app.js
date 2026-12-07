@@ -5,7 +5,8 @@ import { home, healthCheck } from "./handlers/system.js";
 import {
   listVacancies,
   createVacancy,
-  updateVacancy,
+  updateUserVacancy,
+  updateVacancyDetails,
 } from "./handlers/vacancies.js";
 
 import {
@@ -28,7 +29,8 @@ app.get("/", home);
 
 app.get("/vacancies", listVacancies);
 app.post("/vacancies", createVacancy);
-app.patch("/vacancies/:id", updateVacancy);
+app.patch("/vacancies/:id", updateUserVacancy);
+app.patch("/vacancies/:id/details", updateVacancyDetails);
 
 app.get("/searches", listSearches);
 app.post("/searches", createSearch);

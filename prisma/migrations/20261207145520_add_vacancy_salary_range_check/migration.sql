@@ -1,0 +1,1 @@
+alter table vacancies add constraint vacancies_salary_range_check check(salary_from <= salary_to);
