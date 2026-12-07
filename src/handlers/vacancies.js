@@ -253,5 +253,10 @@ export const updateVacancyDetails = async (req, res) => {
     return;
   }
 
+  if (updatedVacancy.error != undefined) {
+    res.status(400).json({ error: updatedVacancy.error });
+    return;
+  }
+
   res.status(200).json(updatedVacancy);
 };

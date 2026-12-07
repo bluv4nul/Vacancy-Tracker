@@ -128,6 +128,17 @@ export async function updateManualVacancy(
     ) {
       return null;
     }
+
+    const cause = error.meta?.driverAdapterError?.cause;
+
+    if (
+      cause?.code == "23514" &&
+      cause.originalMessage?.includes("vacancies_salary_range_check")
+    ) {
+      return {
+        error: "salaryFrom must be lower or equal to salaryTo",
+      };
+    }
     throw error;
   }
 }
