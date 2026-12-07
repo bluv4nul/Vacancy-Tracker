@@ -28,6 +28,15 @@ export function validateVacancyUrl(url) {
   return false;
 }
 
+export function validateVacancyCity(city) {
+  if (city !== undefined) {
+    if (typeof city != "string" && city != null) {
+      return "city must be string or null!";
+    }
+  }
+  return false;
+}
+
 export function validateSearchFields(searchFields) {
   if (searchFields.name !== undefined) {
     if (
@@ -90,12 +99,6 @@ export function validateCreateVacancyFields(companyName, vacancyFields) {
     }
     if (companyName.trim().length <= 0) {
       return "CompanyName must not be empty!";
-    }
-  }
-
-  if (vacancyFields.city !== undefined) {
-    if (typeof vacancyFields.city != "string" && vacancyFields.city != null) {
-      return "city must be string or null!";
     }
   }
 

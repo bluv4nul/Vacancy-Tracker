@@ -13,6 +13,7 @@ import {
   validateCreateVacancyFields,
   validateVacancyTitle,
   validateVacancyUrl,
+  validateVacancyCity,
 } from "../validation.js";
 
 export const listVacancies = async (req, res) => {
@@ -46,6 +47,13 @@ export const createVacancy = async (req, res) => {
 
   if (urlValidation) {
     res.status(400).json({ error: urlValidation });
+    return;
+  }
+
+  const cityValidation = validateVacancyCity(vacancyFields.city);
+
+  if (cityValidation) {
+    res.status(400).json({ error: cityValidation });
     return;
   }
 
@@ -140,9 +148,17 @@ export const updateVacancyDetails = async (req, res) => {
     return;
   }
 
+  const cityValidation = validateVacancyCity(vacancyFields.city);
+
+  if (cityValidation) {
+    res.status(400).json({ error: cityValidation });
+    return;
+  }
+
   const updatedVacancy = await updateManualVacancy(vacancyId, userId, {
     title: vacancyFields.title,
     url: vacancyFields.url,
+    city: vacancyFields.city,
   });
 
   if (updatedVacancy == null) {
